@@ -49,7 +49,7 @@ fn msg<T>(m: impl Into<String>) -> FResult<T> {
     Err(ForgeError::Msg(m.into()))
 }
 
-fn agent(timeout: u64) -> ureq::Agent {
+pub(crate) fn agent(timeout: u64) -> ureq::Agent {
     let tls = ureq::tls::TlsConfig::builder().root_certs(ureq::tls::RootCerts::PlatformVerifier).build();
     let cfg = ureq::config::Config::builder()
         .tls_config(tls)

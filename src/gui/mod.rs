@@ -165,6 +165,8 @@ pub struct App {
     needs_sync: bool,
     window_size: Option<egui::Vec2>,
     pub file_dialog_open: bool,
+    /// A newer CTMM release, when the update check found one.
+    pub app_update: Option<ctmm::update::Release>,
     play_waiting: Arc<AtomicBool>,
 }
 
@@ -226,8 +228,12 @@ impl App {
             window_size: None,
             file_dialog_open: false,
             play_waiting: Arc::new(AtomicBool::new(false)),
+            app_update: None,
         };
         app.startup(initial_files);
+        if app.cfg.check_app_updates && !APP_REPO.is_empty() {
+            app.check_app_update(false);
+        }
         app
     }
 
@@ -1245,6 +1251,67 @@ impl App {
         });
     }
 
+    // ------------------------------------------------------------------ CTMM's own version
+    pub fn show_about(&mut self) {
+        let built = match ctmm::update::repo() {
+            "" => "Built on this computer, so it doesn't check for new versions by itself.".to_string(),
+            r => format!("Built from github.com/{r}. New versions are checked for on start (Settings)."),
+        };
+        let latest = match &self.app_update {
+            Some(u) => format!("\n\nv{} is available.", u.version),
+            None => String::new(),
+        };
+        let text = format!("{APP_NAME} v{APP_VERSION} — {APP_FULL_NAME}\nA mod manager for SPT (Single Player Tarkov) on Windows and Linux.\n\n{built}{latest}\n\nReleased under the MIT License.");
+        let mut ask = Ask::info("About CTMM", text);
+        if let Some(u) = self.app_update.clone() {
+            ask = ask.button("What's new", true, move |app| app.show_app_update(u));
+        } else if !ctmm::update::repo().is_empty() {
+            ask = ask.button("Check for updates", true, |app| app.check_app_update(true));
+        }
+        if let Some(url) = ctmm::update::releases_url() {
+            ask = ask.button("All releases", false, move |_| { let _ = open_url(&url); });
+        }
+        self.dialogs.push(Dialog::Ask(ask.cancel("Close")));
+    }
+
+    /// Look for a newer CTMM. `manual`: the user asked, so say what came of it.
+    pub fn check_app_update(&mut self, manual: bool) {
+        self.net(ctmm::update::check, move |app, found| match found {
+            Some(u) => {
+                app.log(format!("CTMM v{} is available (you have v{APP_VERSION}) — see the badge under the CTMM name.", u.version), Level::Info);
+                app.app_update = Some(u.clone());
+                if manual {
+                    app.show_app_update(u);
+                }
+            }
+            None => {
+                app.app_update = None;
+                if manual {
+                    app.dialogs.push(Dialog::Ask(Ask::ok("Up to date", format!("You have the latest version, v{APP_VERSION}.")).cancel("OK")));
+                }
+            }
+        }, move |app, e| {
+            if manual {
+                app.error("Couldn't check for updates", e);
+            } else {
+                app.log(e, Level::Warn);
+            }
+        });
+    }
+
+    pub fn show_app_update(&mut self, u: ctmm::update::Release) {
+        // the notes are Markdown: drop heading marks and bold for plain text
+        let mut notes: String = u.notes.lines().map(|l| l.trim_start_matches('#').trim_start().replace("**", "")).collect::<Vec<_>>().join("\n");
+        if notes.chars().count() > 2500 {
+            notes = notes.chars().take(2500).collect::<String>() + " …";
+        }
+        let text = format!("You have v{APP_VERSION}.{}", if notes.trim().is_empty() { String::new() } else { format!("\n\nWhat's new:\n\n{}", notes.trim()) });
+        let url = u.url.clone();
+        self.dialogs.push(Dialog::Ask(Ask::question(&format!("CTMM v{} is available", u.version), text)
+            .button("Download", true, move |_| { let _ = open_url(&url); })
+            .cancel("Later")));
+    }
+
     pub fn open_settings(&mut self) {
         let cfg = self.cfg.clone();
         let d = self.with_mgr_opt(|g| dialogs::SettingsDlg::new(&cfg, g));
@@ -1273,6 +1340,24 @@ impl App {
         ui.horizontal(|ui| {
             ui.add_space(4.0);
             ui.label(RichText::new("CAVAN TUSHONKA MOD MANAGER").family(bold_family()).size(10.5).color(ACCENT));
+        });
+        ui.horizontal(|ui| {
+            ui.add_space(4.0);
+            let r = ui.add(egui::Label::new(RichText::new(format!("v{APP_VERSION}")).size(11.5).color(MUTED)).sense(egui::Sense::click()))
+                .on_hover_text("About CTMM");
+            if r.hovered() {
+                ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            if r.clicked() {
+                self.show_about();
+            }
+            if let Some(u) = self.app_update.clone() {
+                let b = egui::Button::new(RichText::new(format!("⬆ v{} available", u.version)).size(11.5).family(bold_family()).color(ACCENT_FG))
+                    .fill(ACCENT).corner_radius(10).min_size(egui::vec2(0.0, 18.0));
+                if ui.add(b).on_hover_text("A newer CTMM is out — click for what's new").clicked() {
+                    self.show_app_update(u);
+                }
+            }
         });
         ui.add_space(18.0);
         let n = self.snap.mods.len();

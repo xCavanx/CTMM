@@ -22,6 +22,8 @@ pub struct AppConfig {
     pub ui_scale: i64,
     pub confirm_installs: bool,
     pub autosave_profile: bool,
+    /// Look for a newer CTMM release on start (GitHub-built programs only).
+    pub check_app_updates: bool,
     pub geometry: String,
 }
 
@@ -43,6 +45,7 @@ impl Default for AppConfig {
             ui_scale: 100,
             confirm_installs: true,
             autosave_profile: true,
+            check_app_updates: true,
             geometry: String::new(),
         }
     }

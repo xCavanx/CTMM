@@ -102,6 +102,9 @@ date (or turn it off and use **Save now**, Ctrl+S).
 - Works with **SPT 3.x and 4.x** and shows the detected SPT version.
 - Dark interface with a sidebar (**Mods**, **Browse Forge**, **Share & Backup** — Ctrl+1/2/3), an
   activity log that opens by itself on errors, and **UI scaling** for 4K screens.
+- **Knows its own version:** shown under the CTMM name (click it for *About*). On start CTMM checks
+  GitHub for a newer release and shows a "⬆ vX available" badge with the release notes and a
+  download link (can be turned off in Settings).
 
 ## Getting started
 

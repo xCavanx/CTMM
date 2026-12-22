@@ -7,6 +7,9 @@ use std::sync::OnceLock;
 pub const APP_NAME: &str = "CTMM";
 pub const APP_FULL_NAME: &str = "Cavan Tushonka Mod Manager";
 pub const APP_VERSION: &str = env!("CARGO_PKG_VERSION");
+/// GitHub repository (`owner/name`) this program was built from; set by build.rs in GitHub Actions
+/// builds, empty in local builds.
+pub const APP_REPO: &str = env!("CTMM_REPO");
 pub const DATA_DIR_NAME: &str = "CTMM";
 /// The data folder's name before the rename (versions up to 2.0); moved to `DATA_DIR_NAME` on start.
 pub const OLD_DATA_DIR_NAME: &str = "CavanModManager";

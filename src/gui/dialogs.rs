@@ -652,6 +652,7 @@ pub struct SettingsDlg {
     game_hint: String,
     term_hint: String,
     menu_installed: bool,
+    check_updates: bool,
     menu_msg: String,
     error: String,
 }
@@ -684,6 +685,7 @@ impl SettingsDlg {
             confirm_uninstall: cfg.confirm_uninstall, in_term: cfg.server_in_terminal, ask_install: cfg.confirm_installs,
             autosave: cfg.autosave_profile, found_version, server_hint, game_hint, term_hint, error: String::new(),
             menu_installed: !IS_WINDOWS && ctmm::desktop::is_installed(), menu_msg: String::new(),
+            check_updates: cfg.check_app_updates,
         }
     }
 
@@ -726,6 +728,8 @@ impl SettingsDlg {
                 }
                 ui.checkbox(&mut self.keep, "Keep existing config files when updating mods");
                 ui.checkbox(&mut self.confirm_uninstall, "Ask before uninstalling");
+                ui.checkbox(&mut self.check_updates, "Check for new versions of CTMM on start")
+                    .on_hover_text(if APP_REPO.is_empty() { "Only programs downloaded from GitHub know where to look; this one was built locally." } else { "Looks at the latest release on GitHub" });
                 if !IS_WINDOWS {
                     ui.add_space(10.0);
                     ui.horizontal_wrapped(|ui| {
@@ -785,6 +789,7 @@ impl SettingsDlg {
                 c.server_in_terminal = s.in_term;
                 c.confirm_installs = s.ask_install;
                 c.autosave_profile = s.autosave;
+                c.check_app_updates = s.check_updates;
                 c.save();
                 let v = c.spt_version.clone();
                 if let Some(spt) = &app.spt {

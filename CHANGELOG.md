@@ -4,6 +4,22 @@ All notable changes to CTMM (Cavan Tushonka Mod Manager) are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## 2.2.0 — 2026-12-22
+
+### Added
+- **Version shown in the app**, under the CTMM name in the sidebar. Click it for **About CTMM**
+  (version, where it was built from, links to the releases).
+- **Update check for CTMM itself:** on start, CTMM looks for a newer release on GitHub. If there is
+  one, a "⬆ vX available" badge appears in the sidebar with the release notes and a Download
+  button. Can be turned off in Settings. (Only in programs built by GitHub; a copy built on your
+  own PC doesn't know where to look.)
+- **Single-file Linux download** (`CTMM-linux-x86_64`), like `CTMM.exe` on Windows, instead of a
+  `.tar.gz`. The program adds its own app-menu entry and desktop icon:
+  **Settings → Add CTMM to the app menu**, or `CTMM --install` (`--uninstall` removes it).
+  `install-linux.sh` now just runs that.
+- `--help` lists the command-line options; `--version` also says which repository the program was
+  built from.
+
 ## 2.1.0 — 2026-12-22
 
 ### Changed
@@ -22,16 +38,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   the other way round.
 
 ### Added
-- **Single-file Linux download** (`CTMM-linux-x86_64`), like `CTMM.exe` on Windows. The program adds
-  its own app-menu entry and desktop icon: **Settings → Add CTMM to the app menu**, or
-  `CTMM --install` (`--uninstall` removes it). `install-linux.sh` now just runs that.
-- `--help` lists the command-line options.
 - **SPT version picker** on Browse Forge: search mods for your own SPT version (the default), any
   version, or a specific one from the Forge's list (with how many mods each version has).
 - MIT license.
-- Releases are built by GitHub Actions: every push runs the tests and builds `CTMM.exe` and
-  `CTMM-linux-x86_64`; a push with a new version in `Cargo.toml` (or a pushed version tag) also
-  creates the tag and publishes the release with notes from this changelog.
+- Releases are built by GitHub Actions: every push runs the tests and builds the Windows and Linux
+  programs; a push with a new version in `Cargo.toml` (or a pushed version tag) also creates the tag
+  and publishes the release with notes from this changelog.
 
 ### Fixed
 - Add-ons installed from an imported mod list are now placed under their main mod even when the

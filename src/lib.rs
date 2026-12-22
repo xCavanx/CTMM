@@ -9,4 +9,5 @@ pub mod modlist;
 pub mod modpack;
 pub mod runner;
 pub mod spt;
+pub mod update;
 pub mod util;

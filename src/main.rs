@@ -74,6 +74,9 @@ Usage: CTMM [mod archives, mod packs or mod lists to install]
     }
     if args.iter().any(|a| a == "--version") {
         println!("{APP_NAME} {APP_VERSION}");
+        if !APP_REPO.is_empty() {
+            println!("Built from https://github.com/{APP_REPO}");
+        }
         return;
     }
     let files: Vec<PathBuf> = args.iter().filter(|a| !a.starts_with('-')).map(PathBuf::from).filter(|p| p.exists()).collect();
