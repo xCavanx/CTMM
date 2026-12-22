@@ -1,40 +1,164 @@
 name: Build
 
+# Every push builds CTMM.exe (Windows) and CTMM-linux.tar.gz (Linux) and runs the tests.
+#
+# Releases happen by themselves:
+#   - push to the main branch: the version is read from Cargo.toml (e.g. 2.1.0). If there's no
+#     release v2.1.0 yet, the tag is created and the release is published with both programs and
+#     the notes from that version's section in CHANGELOG.md. Later pushes with the same version
+#     only build (the programs are kept on the workflow run).
+#   - push a tag yourself (git tag v2.1.0 && git push origin v2.1.0): builds and releases that tag.
+#   - Actions → Build → Run workflow: give an existing tag to (re)build its release, or leave it
+#     empty for a test build.
+# To release a new version: raise `version` in Cargo.toml, add a CHANGELOG.md section, and push.
+
 on:
-  release:
-    types: [published]   # publishing a release on GitHub builds and attaches CTMM and CTMM.exe
-  workflow_dispatch:     # or run it by hand from the Actions tab (the programs are kept as artifacts)
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release, e.g. v2.1.0 (empty = test build, no release)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
 
 jobs:
+  meta:
+    name: Work out the version
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      release: ${{ steps.v.outputs.release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+
+      - id: v
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
+          release=false
+          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
+            tag="$REF_NAME"; release=true
+          elif [ "$EVENT" = "workflow_dispatch" ] && [ -n "$INPUT_TAG" ]; then
+            tag="$INPUT_TAG"; release=true
+          else
+            tag="v$version"
+            if [ "$EVENT" = "push" ] && [ "$REF_NAME" = "$DEFAULT_BRANCH" ] \
+               && ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+              release=true
+            fi
+          fi
+          if [ "$release" = "true" ] && [ "${tag#v}" != "$version" ]; then
+            echo "::error::Tag $tag doesn't match version $version in Cargo.toml. Make them match and try again."
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          if [ "$release" = "true" ]; then
+            echo "### Building and releasing $tag" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Test build of version $version (release $tag already exists, or not the main branch)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   build:
+    needs: meta
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
-            artifact: CTMM.exe
+            program: CTMM.exe
+            asset: CTMM.exe
           - os: ubuntu-22.04   # older glibc = runs on more distros, incl. CachyOS
-            artifact: CTMM
+            program: CTMM
+            asset: CTMM-linux.tar.gz
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+
       - name: Run tests
         run: cargo test --release
+
       - name: Build
         run: cargo build --release
-      - name: Collect
+
+      - name: Package
         shell: bash
-        run: mkdir -p dist && cp target/release/${{ matrix.artifact }} dist/
+        run: |
+          mkdir -p dist
+          if [ "${{ matrix.program }}" = "CTMM" ]; then
+            # Linux: a tarball keeps the "executable" permission (a bare download from GitHub loses it)
+            mkdir -p pkg/CTMM
+            cp target/release/CTMM install-linux.sh assets/icon.png README.md CHANGELOG.md LICENSE pkg/CTMM/
+            chmod +x pkg/CTMM/CTMM pkg/CTMM/install-linux.sh
+            tar -czf dist/CTMM-linux.tar.gz -C pkg CTMM
+          else
+            cp target/release/CTMM.exe dist/
+          fi
+
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: dist/${{ matrix.artifact }}
-      - name: Attach to release
-        if: github.event_name == 'release'
-        uses: softprops/action-gh-release@v2
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+
+  release:
+    needs: [meta, build]
+    if: needs.meta.outputs.release == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: release-${{ needs.meta.outputs.tag }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
         with:
-          files: dist/${{ matrix.artifact }}
+          ref: ${{ inputs.tag || github.sha }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Release notes from CHANGELOG.md
+        shell: bash
+        env:
+          TAG: ${{ needs.meta.outputs.tag }}
+        run: |
+          v="${TAG#v}"
+          # the lines under "## <version> …" up to the next "## " heading
+          awk -v v="$v" '
+            /^## / { if (found) exit; if ($0 == "## " v || index($0, "## " v " ") == 1) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "See [CHANGELOG.md](CHANGELOG.md) for what changed." > notes.md
+          fi
+          printf '\n---\n**Downloads:** Windows → `CTMM.exe` · Linux → `CTMM-linux.tar.gz` (unpack, then double-click `CTMM`; `./install-linux.sh` adds a menu entry).\n' >> notes.md
+          cat notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.meta.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: CTMM ${{ needs.meta.outputs.tag }}
+          body_path: notes.md
+          files: |
+            dist/CTMM.exe
+            dist/CTMM-linux.tar.gz
