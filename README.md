@@ -6,6 +6,7 @@
 
 <p align="center">
   A desktop mod manager for <b>SPT (Single Player Tarkov)</b> on <b>Windows</b> and <b>Linux</b>.<br>
+  One program, no installer, no Python — download it and double-click.
 </p>
 
 ![CTMM's Mods page](docs/screenshot-mods.png)
@@ -30,7 +31,7 @@ Get the latest version from the [**Releases**](../../releases) page:
 | System | File | How to start |
 |---|---|---|
 | Windows 10 / 11 | `CTMM.exe` | Double-click it. |
-| Linux (CachyOS, Arch and other up-to-date distros) | `CTMM` | Double-click it (in Dolphin choose *Execute*). |
+| Linux (CachyOS, Arch, Ubuntu 22.04+, …) | `CTMM-linux.tar.gz` | Unpack it, then double-click `CTMM` (in Dolphin choose *Execute*). |
 
 Windows may show a SmartScreen warning because the program isn't signed: click
 *More info → Run anyway*.
@@ -41,21 +42,21 @@ icon. `./install-linux.sh --uninstall` removes them again.
 ## Features
 
 ### Mods
-- Install `.zip`, `.7z`, `.rar` and `.tar.*` archives, single `.dll` files or extracted
+- **Install** `.zip`, `.7z`, `.rar` and `.tar.*` archives, single `.dll` files or extracted
   folders — pick several at once, or **drag them onto the window**.
-- Knows where files go: `BepInEx/...` → client plugins, `user/mods/...` (SPT 3.x) or
+- **Knows where files go**: `BepInEx/...` → client plugins, `user/mods/...` (SPT 3.x) or
   `SPT/user/mods/...` (SPT 4.x, also `SPT_Runtime/`) → server mods. Wrapper folders
   (`MyMod-1.2.3/BepInEx/...`) and wrong upper/lower case are fixed. Unusual archives are guessed
   (from `package.json`, a bare `plugins/` folder, or what the DLLs are built against) and shown to
   you before anything is installed.
-- Updates replace the old version and can **keep your config files**.
-- Enable / disable without deleting anything (click the ● dot, double-click, or press Space).
-  Enable / disable all works on everything or only on what the search/filter shows.
-- Uninstall removes exactly the files a mod installed; files shared with other mods stay.
-- Add-ons (e.g. ORBIT's presets, Fika add-ons) install next to their main mod, are listed under
+- **Updates** replace the old version and can **keep your config files**.
+- **Enable / disable** without deleting anything (click the ● dot, double-click, or press Space).
+  **Enable / disable all** works on everything or only on what the search/filter shows.
+- **Uninstall** removes exactly the files a mod installed; files shared with other mods stay.
+- **Add-ons** (e.g. ORBIT's presets, Fika add-ons) install next to their main mod, are listed under
   it (↳) and follow it when it's turned on or off. If an add-on overwrites some of the main mod's
   files, the originals come back when you remove the add-on.
-- Combine entries that belong together (e.g. a hand-installed mod that shows up twice).
+- **Combine** entries that belong together (e.g. a hand-installed mod that shows up twice).
 - Mods you **installed by hand are detected** and can be managed too. SPT's own files (SPT, AKI
   and Tushonka builds) are recognised and never listed as mods.
 
@@ -79,17 +80,17 @@ date (or turn it off and use **Save now**, Ctrl+S).
 - Uses the Forge's public API; no account or key needed.
 
 ### Share & Backup
-- Mod list — a tiny `.json` with names, versions and Forge links. A friend imports it and CTMM
+- **Mod list** — a tiny `.json` with names, versions and Forge links. A friend imports it and CTMM
   downloads everything (✓ installed / ⬇ download / ✗ not found), including dependencies and
   add-ons, and can save it as a profile.
-- Mod pack — a `.zip` with the mods themselves, laid out like an SPT folder (with a
+- **Mod pack** — a `.zip` with the mods themselves, laid out like an SPT folder (with a
   `README.txt`). Unzip it into SPT, or import it in CTMM to restore versions, on/off state and
   profiles. Works offline and for mods that aren't on the Forge.
-- Profile backup of your SPT characters, **copy mod list as text** (for Discord or bug
+- **Profile backup** of your SPT characters, **copy mod list as text** (for Discord or bug
   reports), and one-click access to the **BepInEx / server / launch logs** and mod folders.
 
 ### Playing
-- ▶ PLAY starts the SPT server, waits until it answers, then opens the launcher.
+- **▶ PLAY** starts the SPT server, waits until it answers, then opens the launcher.
 - The server runs in its own window (a terminal on Linux — Konsole, GNOME Terminal, kitty, … — or
   a console on Windows) so you can watch it. **Stop** and **Restart** work even for a server
   started outside CTMM, and a second server is never started by accident.
@@ -100,6 +101,7 @@ date (or turn it off and use **Save now**, Ctrl+S).
   activity log that opens by itself on errors, and **UI scaling** for 4K screens.
 
 ## Getting started
+
 1. Start CTMM. It looks for SPT in the usual places (`C:\SPT`, `~/Games/*`, Wine/Proton prefixes,
    Bottles, …).
 2. If it didn't find it, click **Change folder** (bottom left) and pick the folder that contains
@@ -111,12 +113,13 @@ If the SPT version shows as *unknown*, enter it under **Settings → SPT version
 show compatible mods on the Forge).
 
 ## Running SPT on Linux
+
 If your SPT install has `server.sh` / `launcher.sh` (in the SPT folder, `SPT/` or `SPT_Runtime/`),
 CTMM uses them. Otherwise it runs SPT's `.exe` files through Wine. In **Settings** you can set:
 
-- Wine / Proton runner — `wine` (default), `umu-run`, or the full path to a Proton `wine`
+- **Wine / Proton runner** — `wine` (default), `umu-run`, or the full path to a Proton `wine`
   binary — and the **WINEPREFIX** SPT lives in, or
-- Custom server / launcher commands, e.g. `lutris lutris:rungameid/3`. Placeholders:
+- **Custom server / launcher commands**, e.g. `lutris lutris:rungameid/3`. Placeholders:
   `{exe}`, `{game_dir}`, `{server_dir}`.
 
 Notes:
@@ -128,6 +131,7 @@ Notes:
   `CTMM_WAYLAND=1` to use Wayland directly.
 
 ## Where things are stored
+
 | What | Where |
 |---|---|
 | CTMM's settings | Windows: `%APPDATA%\CTMM\settings.json` · Linux: `~/.config/ctmm/settings.json` |
@@ -138,6 +142,7 @@ Notes:
 | Downloads while installing | `<SPT folder>/CTMM/tmp/` (cleaned up automatically) |
 
 ## Coming from Cavan's SPT Mod Manager
+
 CTMM is the new name of *Cavan's SPT Mod Manager*. Your setup carries over by itself:
 
 - Settings from the old location (`%APPDATA%\CavanSPTModManager` / `~/.config/cavan-spt-mod-manager`)
@@ -150,6 +155,7 @@ CTMM is the new name of *Cavan's SPT Mod Manager*. Your setup carries over by it
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
 ## Building from source
+
 CTMM is written in [Rust](https://www.rust-lang.org/) with the [egui](https://github.com/emilk/egui)
 interface toolkit. Install Rust from <https://rustup.rs>
 (CachyOS/Arch: `sudo pacman -S rustup && rustup default stable`).
@@ -175,12 +181,23 @@ Forge):
 cargo test
 ```
 
-**GitHub Actions:** the *Build* workflow (`.github/workflows/build.yml`) runs the tests and builds
-`CTMM` and `CTMM.exe`. Publish a release on GitHub (*Releases → Draft a new release*, tag e.g.
-`v2.1.0`) and both programs are built and attached to it automatically after a few minutes. You
-can also run it by hand from the Actions tab.
+### Releasing a new version
+
+Builds and releases are done by GitHub Actions (`.github/workflows/build.yml`). Every push builds
+both programs and runs the tests.
+
+1. Set the new version in `Cargo.toml` (e.g. `version = "2.2.0"`) and add a `## 2.2.0 — <date>`
+   section at the top of `CHANGELOG.md`.
+2. Commit and push to the main branch.
+3. Because there's no release `v2.2.0` yet, the workflow creates the tag, builds `CTMM.exe` and
+   `CTMM-linux.tar.gz`, and publishes the release with the notes from that `CHANGELOG.md` section.
+
+Pushing a tag yourself (`git tag v2.2.0 && git push origin v2.2.0`) works too; the tag must match
+the version in `Cargo.toml`. To rebuild the release of an existing tag, use
+*Actions → Build → Run workflow* and enter the tag.
 
 ### Project layout
+
 ```
 src/main.rs        Start-up, command-line options, window
 src/gui/           Interface: sidebar & background jobs (mod.rs), Mods page, Browse Forge page,
@@ -199,21 +216,24 @@ docs/              Screenshots
 ```
 
 ## Troubleshooting
-- What does CTMM see in my SPT folder?
+
+- **What does CTMM see in my SPT folder?**
   `CTMM --spt-info /path/to/SPT` prints the detected layout, server folder, SPT version and
   launch scripts.
-- Can CTMM reach the Forge? `CTMM --check-forge`
-- Something failed: click **Activity** at the bottom right for the full log, or open the
+- **Can CTMM reach the Forge?** `CTMM --check-forge`
+- **Something failed:** click **Activity** at the bottom right for the full log, or open the
   BepInEx / server logs from **Share & Backup → Logs & folders**.
-- The window doesn't open on Windows: CTMM needs OpenGL 2 or newer; update your graphics
+- **The window doesn't open on Windows:** CTMM needs OpenGL 2 or newer; update your graphics
   driver.
 
 ## Credits
+
 - Mod data from the [SPT Forge](https://sp-mod.com) public API.
 - Fonts: [Inter](https://rsms.me/inter/) and [DejaVu Sans](https://dejavu-fonts.github.io/), both
   under open font licences (see `assets/fonts/`).
 - Not affiliated with SPT, the SPT Forge or Battlestate Games.
 
 ## License
+
 CTMM is released under the [MIT License](LICENSE). The bundled fonts keep their own licences
 (see `assets/fonts/`).

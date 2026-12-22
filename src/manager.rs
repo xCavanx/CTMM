@@ -588,20 +588,20 @@ impl ModManager {
         let s = &self.spt;
         let dirs = [s.root.clone(), s.bepinex_dir(), s.plugins_dir(), s.patchers_dir(), ci_child(&s.bepinex_dir(), "config"),
             s.server_root.clone(), ci_child(&s.server_root, "user"), s.server_mods_dir(), self.data_dir(), self.disabled_dir()];
-        dirs.iter().map(|d| d.to_string_lossy().to_lowercase().trim_end_matches(['/', '\\']).to_string()).collect()
+        dirs.iter().map(|d| path_key(d)).collect()
     }
 
     /// Remove now-empty folders upwards, but never the important SPT/BepInEx ones.
     fn prune(&self, start: &Path, stop: Option<&Path>) {
         let mut protected = self.protected_dirs();
         if let Some(s) = stop {
-            protected.insert(s.to_string_lossy().to_lowercase().trim_end_matches(['/', '\\']).to_string());
+            protected.insert(path_key(s));
         }
-        let root_l = self.root().to_string_lossy().to_lowercase();
+        let root_l = path_key(self.root());
         let mut p = start.to_path_buf();
         loop {
-            let pl = p.to_string_lossy().to_lowercase();
-            if !pl.starts_with(&root_l) || protected.contains(pl.trim_end_matches(['/', '\\'])) {
+            let pl = path_key(&p);
+            if !pl.starts_with(&root_l) || protected.contains(&pl) {
                 break;
             }
             if std::fs::remove_dir(&p).is_err() {

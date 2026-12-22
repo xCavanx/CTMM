@@ -25,6 +25,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **SPT version picker** on Browse Forge: search mods for your own SPT version (the default), any
   version, or a specific one from the Forge's list (with how many mods each version has).
 - MIT license.
+- Releases are built by GitHub Actions: every push runs the tests and builds `CTMM.exe` and
+  `CTMM-linux.tar.gz`; a push with a new version in `Cargo.toml` (or a pushed version tag) also
+  creates the tag and publishes the release with notes from this changelog.
 
 ### Fixed
 - Add-ons installed from an imported mod list are now placed under their main mod even when the
@@ -34,6 +37,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   that order), instead of all add-ons at the end.
 - Installing an add-on from **Browse Forge** no longer switches to the Mods page; the download
   shows in the status bar.
+- Windows: turning a mod off could also remove an SPT folder such as `user/mods` once it was empty,
+  because Windows paths mix `\` and `/`. Those folders are now always kept.
+- Windows: files from an archive whose folder names differ in case (e.g. `bepinex/Plugins`) are
+  recorded under the real folder names (`BepInEx/plugins`).
 - SPT's own files are no longer listed as a mod when they use the Tushonka name (e.g.
   "SPTushonka"), or when SPT's client modules sit in a folder with another name. An entry like that
   from an earlier version is removed from the list by itself; if it had been turned off, SPT's

@@ -69,9 +69,11 @@ fn re(cell: &'static OnceLock<Regex>, pat: &str) -> &'static Regex {
 
 /// parent/name, re-using an existing entry whose name differs only by case.
 /// Windows is case-insensitive already; Linux (Wine/Proton installs) is not.
+/// `parent/name`, using the real spelling of an existing entry whose name differs only in case
+/// (Linux: so `bepinex/Plugins` lands in `BepInEx/plugins`; Windows: so the real name is recorded).
 pub fn ci_child(parent: &Path, name: &str) -> PathBuf {
     let exact = parent.join(name);
-    if IS_WINDOWS || exact.exists() {
+    if !IS_WINDOWS && exact.exists() {
         return exact;
     }
     let low = name.to_lowercase();
@@ -91,6 +93,12 @@ pub fn ci_path(base: &Path, rel: &str) -> PathBuf {
         p = ci_child(&p, part);
     }
     p
+}
+
+/// A path as text for comparing: forward slashes, lower case, no trailing slash. (On Windows a path
+/// can mix `\` and `/`, so comparing the plain text would miss equal paths.)
+pub fn path_key(p: &Path) -> String {
+    p.to_string_lossy().replace('\\', "/").to_lowercase().trim_end_matches('/').to_string()
 }
 
 /// Path relative to `root`, with forward slashes.
