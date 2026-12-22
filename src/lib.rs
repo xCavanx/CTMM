@@ -2,6 +2,7 @@
 
 pub mod archive;
 pub mod config;
+pub mod desktop;
 pub mod forge;
 pub mod manager;
 pub mod modlist;

@@ -651,6 +651,8 @@ pub struct SettingsDlg {
     server_hint: String,
     game_hint: String,
     term_hint: String,
+    menu_installed: bool,
+    menu_msg: String,
     error: String,
 }
 
@@ -681,6 +683,7 @@ impl SettingsDlg {
             play_wait: cfg.play_wait_seconds.to_string(), terminal: cfg.terminal.clone(), keep: cfg.keep_configs,
             confirm_uninstall: cfg.confirm_uninstall, in_term: cfg.server_in_terminal, ask_install: cfg.confirm_installs,
             autosave: cfg.autosave_profile, found_version, server_hint, game_hint, term_hint, error: String::new(),
+            menu_installed: !IS_WINDOWS && ctmm::desktop::is_installed(), menu_msg: String::new(),
         }
     }
 
@@ -723,6 +726,26 @@ impl SettingsDlg {
                 }
                 ui.checkbox(&mut self.keep, "Keep existing config files when updating mods");
                 ui.checkbox(&mut self.confirm_uninstall, "Ask before uninstalling");
+                if !IS_WINDOWS {
+                    ui.add_space(10.0);
+                    ui.horizontal_wrapped(|ui| {
+                        ui.label("App menu");
+                        let label = if self.menu_installed { "Update app-menu entry" } else { "Add CTMM to the app menu" };
+                        if ui.button(label).on_hover_text("Adds CTMM to your app menu (Games) and puts an icon on your desktop").clicked() {
+                            match ctmm::desktop::install() {
+                                Ok(m) => { self.menu_msg = m; self.menu_installed = true; }
+                                Err(e) => self.menu_msg = format!("Couldn't add it: {e}"),
+                            }
+                        }
+                        if self.menu_installed && ui.button("Remove").clicked() {
+                            self.menu_msg = ctmm::desktop::uninstall();
+                            self.menu_installed = false;
+                        }
+                    });
+                    if !self.menu_msg.is_empty() {
+                        ui.add(egui::Label::new(small(&self.menu_msg)).wrap());
+                    }
+                }
                 ui.add_space(8.0);
                 ui.label(small(format!("{APP_NAME} v{APP_VERSION} · settings file: {}", AppConfig::path().display())));
             });

@@ -1,6 +1,6 @@
 name: Build
 
-# Every push builds CTMM.exe (Windows) and CTMM-linux.tar.gz (Linux) and runs the tests.
+# Every push builds CTMM.exe (Windows) and CTMM-linux-x86_64 (Linux) and runs the tests.
 #
 # Releases happen by themselves:
 #   - push to the main branch: the version is read from Cargo.toml (e.g. 2.1.0). If there's no
@@ -84,7 +84,7 @@ jobs:
             asset: CTMM.exe
           - os: ubuntu-22.04   # older glibc = runs on more distros, incl. CachyOS
             program: CTMM
-            asset: CTMM-linux.tar.gz
+            asset: CTMM-linux-x86_64
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -104,15 +104,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p dist
-          if [ "${{ matrix.program }}" = "CTMM" ]; then
-            # Linux: a tarball keeps the "executable" permission (a bare download from GitHub loses it)
-            mkdir -p pkg/CTMM
-            cp target/release/CTMM install-linux.sh assets/icon.png README.md CHANGELOG.md LICENSE pkg/CTMM/
-            chmod +x pkg/CTMM/CTMM pkg/CTMM/install-linux.sh
-            tar -czf dist/CTMM-linux.tar.gz -C pkg CTMM
-          else
-            cp target/release/CTMM.exe dist/
-          fi
+          cp "target/release/${{ matrix.program }}" "dist/${{ matrix.asset }}"
 
       - uses: actions/upload-artifact@v4
         with:
@@ -150,7 +142,7 @@ jobs:
           if ! grep -q '[^[:space:]]' notes.md; then
             echo "See [CHANGELOG.md](CHANGELOG.md) for what changed." > notes.md
           fi
-          printf '\n---\n**Downloads:** Windows → `CTMM.exe` · Linux → `CTMM-linux.tar.gz` (unpack, then double-click `CTMM`; `./install-linux.sh` adds a menu entry).\n' >> notes.md
+          printf '\n---\n**Downloads:** Windows → `CTMM.exe` · Linux → `CTMM-linux-x86_64` (allow it to run once: right-click → Properties → Permissions → *Is executable*, or `chmod +x`; then double-click it. Settings → *Add CTMM to the app menu* adds a menu entry).\n' >> notes.md
           cat notes.md
 
       - uses: softprops/action-gh-release@v2
@@ -161,4 +153,4 @@ jobs:
           body_path: notes.md
           files: |
             dist/CTMM.exe
-            dist/CTMM-linux.tar.gz
+            dist/CTMM-linux-x86_64

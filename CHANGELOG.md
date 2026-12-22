@@ -15,18 +15,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The data folder inside SPT is now `<SPT>/CTMM`. The old `CavanModManager` folder is renamed on
   first start, keeping installed mods, disabled mods, profiles and backups. If it can't be renamed
   (e.g. a file is in use), the old folder keeps being used.
-- `install-linux.sh` installs the menu entry as `ctmm.desktop` and removes the old
-  `cavan-spt-mod-manager` entry.
+- The app-menu entry is now `ctmm.desktop`; adding it removes the old `cavan-spt-mod-manager`
+  entry.
 - The setting to use Wayland directly is now `CTMM_WAYLAND=1` (`CAVANMM_WAYLAND=1` still works).
 - Mod packs and mod lists keep their file format, so packs and lists made by 2.0 open in 2.1 and
   the other way round.
 
 ### Added
+- **Single-file Linux download** (`CTMM-linux-x86_64`), like `CTMM.exe` on Windows. The program adds
+  its own app-menu entry and desktop icon: **Settings → Add CTMM to the app menu**, or
+  `CTMM --install` (`--uninstall` removes it). `install-linux.sh` now just runs that.
+- `--help` lists the command-line options.
 - **SPT version picker** on Browse Forge: search mods for your own SPT version (the default), any
   version, or a specific one from the Forge's list (with how many mods each version has).
 - MIT license.
 - Releases are built by GitHub Actions: every push runs the tests and builds `CTMM.exe` and
-  `CTMM-linux.tar.gz`; a push with a new version in `Cargo.toml` (or a pushed version tag) also
+  `CTMM-linux-x86_64`; a push with a new version in `Cargo.toml` (or a pushed version tag) also
   creates the tag and publishes the release with notes from this changelog.
 
 ### Fixed

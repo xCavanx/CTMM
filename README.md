@@ -31,13 +31,16 @@ Get the latest version from the [**Releases**](../../releases) page:
 | System | File | How to start |
 |---|---|---|
 | Windows 10 / 11 | `CTMM.exe` | Double-click it. |
-| Linux (CachyOS, Arch, Ubuntu 22.04+, …) | `CTMM-linux.tar.gz` | Unpack it, then double-click `CTMM` (in Dolphin choose *Execute*). |
+| Linux (CachyOS, Arch, Ubuntu 22.04+, …) | `CTMM-linux-x86_64` | Allow it to run once (see below), then double-click it. |
 
 Windows may show a SmartScreen warning because the program isn't signed: click
 *More info → Run anyway*.
 
-On Linux, run `./install-linux.sh` once (next to `CTMM`) to get an app-menu entry and a desktop
-icon. `./install-linux.sh --uninstall` removes them again.
+**Linux:** a file downloaded from GitHub isn't allowed to run yet. Once, right-click it →
+*Properties* → *Permissions* → tick **Is executable** (or run `chmod +x CTMM-linux-x86_64`). Put it
+where you want to keep it, then double-click it. For an **app-menu entry and a desktop icon**, open
+**Settings → Add CTMM to the app menu** (or run `./CTMM-linux-x86_64 --install`); **Remove** /
+`--uninstall` takes them away again.
 
 ## Features
 
@@ -150,7 +153,7 @@ CTMM is the new name of *Cavan's SPT Mod Manager*. Your setup carries over by it
 - The `CavanModManager` folder inside your SPT folder is renamed to `CTMM` on first start, with
   your mods, disabled mods, profiles and backups.
 - Mod packs and mod lists made by either version open in the other.
-- On Linux, `./install-linux.sh` replaces the old menu entry with the new one.
+- On Linux, **Settings → Add CTMM to the app menu** replaces the old menu entry with the new one.
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
 
@@ -190,7 +193,7 @@ both programs and runs the tests.
    section at the top of `CHANGELOG.md`.
 2. Commit and push to the main branch.
 3. Because there's no release `v2.2.0` yet, the workflow creates the tag, builds `CTMM.exe` and
-   `CTMM-linux.tar.gz`, and publishes the release with the notes from that `CHANGELOG.md` section.
+   `CTMM-linux-x86_64`, and publishes the release with the notes from that `CHANGELOG.md` section.
 
 Pushing a tag yourself (`git tag v2.2.0 && git push origin v2.2.0`) works too; the tag must match
 the version in `Cargo.toml`. To rebuild the release of an existing tag, use

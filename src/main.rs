@@ -50,6 +50,28 @@ fn main() {
             }
         }
     }
+    if args.iter().any(|a| a == "--install") {
+        match ctmm::desktop::install() {
+            Ok(m) => { println!("{m}"); std::process::exit(0); }
+            Err(e) => { eprintln!("{e}"); std::process::exit(1); }
+        }
+    }
+    if args.iter().any(|a| a == "--uninstall") {
+        println!("{}", ctmm::desktop::uninstall());
+        return;
+    }
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        println!("{APP_NAME} ({APP_FULL_NAME}) {APP_VERSION}
+
+Usage: CTMM [mod archives, mod packs or mod lists to install]
+
+  --install           add CTMM to the app menu and the desktop (Linux)
+  --uninstall         remove the app-menu entry and desktop icon (Linux)
+  --spt-info [FOLDER] show what CTMM detects in an SPT folder
+  --check-forge       test whether the SPT Forge can be reached
+  --version           show the version");
+        return;
+    }
     if args.iter().any(|a| a == "--version") {
         println!("{APP_NAME} {APP_VERSION}");
         return;
